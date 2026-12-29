@@ -7,3 +7,7 @@
 *.jpg binary
 *.png binary
 *.pdf binary
+
+# Keep developer fixtures out of downloadable archives.
+/tests export-ignore
+/scripts/selftest.py export-ignore

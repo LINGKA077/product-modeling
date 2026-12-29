@@ -1,14 +1,13 @@
 # Contributing
 
-感谢你对 `product-modeling` 的改进。这个仓库是给其它 AI Agent 使用的独立 Blender / SolidCraft 产品建模 Skill，不是 Codex Skill。
+感谢你对 `product-modeling` 的改进。这是通用的 Blender / SolidCraft 产品建模 Skill。
 
 ## 提交前检查
 
-在仓库根目录运行：
+请从 Git 克隆完整源码（下载包不含测试）。在仓库根目录运行：
 
 ```sh
 python scripts/selftest.py
-python scripts/test_hardware.py
 ```
 
 如果修改了 PDF 证据、几何计算、五金选型或装配检查，请同时更新相关 `references/`、`CHANGELOG.md` 和示例输入，并说明哪些数据是已验证、假设或待核。

@@ -41,8 +41,7 @@ renders/
 private/
 local/
 inputs/
-examples/*.pdf
-!examples/lab-spec.pdf
+*.pdf
 
 # OS/editor files
 .DS_Store

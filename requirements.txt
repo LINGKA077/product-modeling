@@ -1,0 +1,3 @@
+# Optional for PDF input, overlays and review images
+PyMuPDF
+Pillow

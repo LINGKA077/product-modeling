@@ -7,6 +7,8 @@ description: 用 Blender 与 SolidCraft 新建、修改和检查硬表面产品�
 
 你负责读需求、读图和决定什么可以确认。**当输入是开发板 PDF 规格书而非 CAD 时，先走 PDF 入口，不要求用户先把全部尺寸抄成 JSON。** 让模型做页码定位、图像阅读和证据分级；让确定性程序做渲染、几何计算、实体检查、导出和回读。
 
+**直接处理用户任务。** 不先跑自检或演示，不从测试资料补尺寸。先确认本次输入、交付物和授权输出目录；缺输入就询问，缺工具就说明哪一步受限。实际板卡使用 `demo_pcb:false`。
+
 ## 0　按手头资料选路，不先索要 CAD
 
 - **只有开发板 PDF（含扫描件、照片和混排图）**：先读 [PDF 操作卡](references/pdf.md)。用户只给文件即可，Agent 自己读图、填账本。先从技能根目录执行下列第一步，输出用项目内的新目录：
@@ -23,14 +25,14 @@ python scripts/pdf_ingest.py inspect "spec.pdf" --out "PROJECT/read-01"
 ## 1　只选一条建模入口
 
 - **用户要修改当前窗口、已有工程，或只审查**：先读 [现场与原生工具](references/tools.md)。不要拿模板重建替代原件，不要覆盖源文件。
-- **新建**：从下表选最接近的一行。PDF 路线只用本次派生的同名配方，其他路线才复制示例。读取 [填参卡](references/inputs.md) 对应段。不要默认全做。需要多种工艺时只录入一次板卡，见填参卡首节。
+- **新建**：从下表选最接近的一行。外壳只用本次板卡派生的配方；安装板和支架示例仅供查看字段格式，全部尺寸按本次任务填写。读取 [填参卡](references/inputs.md) 对应段。不要默认全做。需要多种工艺时只录入一次板卡，见填参卡首节。
 - **没有命令行、只有 MCP，或形状超出模板**：走 [原生工具](references/tools.md)。没有可执行工具时，只给标明未执行的方案或参数，不声称模型已完成。
 
-| 要做的东西 | 配方名与格式示例 | 建议 `--engine` | 必看证据 |
+| 要做的东西 | 项目配方或格式参考 | 建议 `--engine` | 必看证据 |
 |---|---|---|---|
-| 3D 打印上下壳、波形通风 | [arc](examples/arc.json) | `blender` | 槽贯通、柱孔、分件摆放 |
-| 铝合金 CNC 壳、上下无通风 | [mill](examples/mill.json) | `both` | 盲孔、沉孔、侧窗、剖面 |
-| 六片插装亚克力 | [panel](examples/panel.json) | `both` | 16 槽、隔柱、试切卡、展开回读 |
+| 3D 打印上下壳、波形通风 | `arc.json` | `blender` | 槽贯通、柱孔、分件摆放 |
+| 铝合金 CNC 壳、上下无通风 | `mill.json` | `both` | 盲孔、沉孔、侧窗、剖面 |
+| 六片插装亚克力 | `panel.json` | `both` | 16 槽、隔柱、试切卡、展开回读 |
 | 孔槽安装板 | [plate](examples/plate.json) | `solidcraft` | 孔径、孔距、余边 |
 | 其他正交拉伸件、支架 | [bracket](examples/bracket.json) | `both` | 分步布尔结果、探针 |
 
@@ -47,7 +49,7 @@ python scripts/model.py build job.json --engine both --quality draft --out v01
 
 1. **先看 plan 输出**：件数、包围盒、开口和探针数与任务卡对不上，就先修输入。`plan` 不生成实体。`--engine both` 是 SolidCraft 生成同一套实体，再把分件导入 Blender；不是独立画两个相似模型。只要 CAD 用 `solidcraft`；只要 Blender 用 `blender`；不需要渲染用 `--quality none`。
 2. **只读短证据**：`status.json`、`summary.json` 和实际存在的 `cad.json`、`verify.json`、`reimport.json`、`printcheck.json`、`cut_readback.json`。大文件 `plan.json` / `steps.json` 仅定位失败项时按需提取。退出非零、`running`、`failed`、缺失必需证据都不能通过。`review` 只表示等你复核。
-3. **亲自看图**：先开 `review.png` 或单张检查图，再看 `hero.png`、`reverse.png`、`exploded.png`；纯 CAD 看 `cad_*.png`。按 [验收卡](references/review.md) 对照任务卡逐项找错。对照 [三种工艺的虚构板样张](examples/comparison.jpg) 看画面质量，不抄样例尺寸。看不到图就写“视觉未核验”。
+3. **亲自看图**：先开 `review.png` 或单张检查图，再看 `hero.png`、`reverse.png`、`exploded.png`；纯 CAD 看 `cad_*.png`。按 [验收卡](references/review.md) 对照任务卡逐项找错。看不到图就写“视觉未核验”。
 4. **一次修一个原因，换新目录重跑并复看同一角度。** 不为过检查改用户孔位、放大模型、降低阈值或删除失败探针。同一问题两次没改善就保留证据，说明卡点和需要的数据。工具超时先查是否仍在运行，不重复提交。
 5. 草图确认后若需要高清图，复用已通过的本包构建目录，不重复造型：
 
@@ -57,7 +59,7 @@ python scripts/model.py render v01 --quality final --out v02-images
 
 交付只列真实存在的工程、加工候选件、图和检查报告。写清 **已测 / 假设 / 未验证**；如果来自 PDF，额外列出每个关键事实的页码和是否为 verified。说明哪些是示意件、如何改尺寸、怎么试装。几何通过不等于可投产。不得自行上传图纸、调用收费生成、下单或改全局设置。
 
-首次接入宿主、运行离线自检或比较不同模型时，另读 [接入和评测](references/host.md)。
+需要配置宿主时，另读 [接入说明](references/host.md)。
 ## 3　五金和装配闭环
 
 完成几何 `plan` 后，外壳路线会自动运行五金试算并写出 BOM。也可以单独运行：

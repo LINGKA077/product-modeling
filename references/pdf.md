@@ -20,7 +20,7 @@ python scripts/pdf_ingest.py crop "spec.pdf" --page 2 --box 65 23 95 62 --out "P
 
 ## 第二步　一次只抄一条尺寸链
 
-复制本次 `evidence.template.json` 为项目 `evidence.json`，保留 `source` 原值。对照 [虚构的两页练习](../examples/lab-spec.pdf) 和 [对应字段示例](../examples/pdf-evidence.json) 看格式，**不要复制习题数字**。看不见的量写 `null`，不是 0。数字一律 mm。
+复制本次 `evidence.template.json` 为项目 `evidence.json`，保留 `source` 原值。只填本次 PDF 和用户确认的实测数据。看不见的量写 `null`，不是 0。数字一律 mm。
 
 - `anchors` 记两处不同锚点，例如“元件面 DC 左上”“双层 USB 在右”。正常俯视前边在下，原点板框左前，X 向右、Y 向后。背面先按锚点确定翻转轴；不要把背图左侧直接写成板左。`top_view` 填正俯图的 `page` 和板框 `box_pct`，不含突出连接器。没有无透视、方向正确的俯视图时保留空值，跳过叠图，写明未核验。
 - `refs` 为每处事实取短名，如 `"y1":[2,"右边竖向尺寸线","从后边到 A1 中心 22 mm"]`。测量项写 `[数字,"verified","y1"]`（直接标注或无歧义坐标换算），或 `[数字,"inferred","y1"]`（对称等未证实推断；在 refs 写推导）。现场实测写 `[数字,"measured","谁测的、基准、方法和记录"]`。只有授权概念副本能写 `[数字,"assumed","假设理由"]`。仅目视的类别写 `notes`，不等于已知宽高。
@@ -51,6 +51,8 @@ python scripts/pdf_ingest.py to-device "PROJECT/evidence.json" --pdf "spec.pdf" 
 python scripts/family.py "PROJECT/device.json" --adapt --out "PROJECT/jobs"
 python scripts/model.py plan "PROJECT/jobs/arc.json"
 ```
+
+上面的 `arc.json` 仅对应打印壳；CNC 改用 `mill.json`，亚克力改用 `panel.json`。
 
 - `manufacturing` 是尺寸门槛，不是生产许可。关键量只接受 `verified/measured`，板孔径、外伸也要有来源；板角半径只留证，模板以矩形板边校核。`out`、孔径、圆角保存在 `.provenance.json`，不会自动改五金或保证插头可达。另查壳厚、退让、五金与实物，任何模式都不自动签发可制造结论。
 - `concept` 仅在用户同意假设时：保留原账本，复制成 `concept.json`，只在副本写假设；把上面命令的输入、模式与输出换成这条分支，使用新目录。孔径、外伸可未知，其余必填值不可缺，冲突两种模式均阻断。真实板始终关闭虚构电子元件。概念标签及 `status.json` 提醒会随配方保留，不能删除；独立交换件未打水印，不得脱离报告作为加工件交付。

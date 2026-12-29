@@ -1,0 +1,17 @@
+{
+  "below": 5.6,
+  "pass_d": 3.2,
+  "min_web": 1.5,
+  "port_clearance": 0.85,
+  "kind": "acrylic",
+  "finish": "ink",
+  "sheet": 3,
+  "post_height": 34,
+  "post_d": 6,
+  "post_hole": 3.6,
+  "tab": 12,
+  "slot_clearance": 0.35,
+  "tab_clearance": 0.55,
+  "vent_count": 8,
+  "vent_width": 3.4
+}

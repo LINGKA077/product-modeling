@@ -15,7 +15,8 @@ from bom_export import safe
 
 
 def load(name):
-    return read(ROOT / "examples" / (name + ".json"))
+    folder = ROOT / "examples" if name in ("plate", "bracket") else ROOT / "tests" / "fixtures"
+    return read(folder / (name + ".json"))
 
 
 def complete(name="panel"):

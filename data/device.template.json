@@ -1,0 +1,11 @@
+{
+  "board": [null, null, null],
+  "mounts": null,
+  "ports": null,
+  "demo_pcb": false,
+  "source": "",
+  "datum": "PCB front-left, X right, Y back, Z up",
+  "max_above": null,
+  "max_below": null,
+  "margin": null
+}

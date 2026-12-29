@@ -49,9 +49,11 @@ def variants(data, adapt=False):
     pos(data["board"], 3, "board")
     a, b, m = nums([data["max_above"], data["max_below"], data["margin"]], 3, "envelope")
     require(min(a, b) >= 0 and m > 0, "Need nonnegative heights and positive margin")
+    require(isinstance(data["mounts"], list) and isinstance(data["ports"], list),
+            "Confirm mounting points and ports; use [] only if absent")
     high = max([a] + [p[3] for p in data["ports"]]) + m
     low = b + m
-    folder = Path(__file__).resolve().parents[1] / "examples"
+    folder = Path(__file__).resolve().parents[1] / "data" / "presets"
     for stem in ("arc", "mill", "panel"):
         spec = json.loads((folder / (stem + ".json")).read_text(encoding="utf-8-sig"))
         for key in ("board", "ports", "mounts", "demo_pcb"):

@@ -2,6 +2,8 @@
 
 ## 独立命令行（新建、重建、离线）
 
+如需 PDF 读图、叠图和拼图，用户可在 Skill 根目录的 Python 虚拟环境中执行 `python -m pip install -r requirements.txt`。仅做参数规划或五金试算无需安装这些库。
+
 需要能执行命令和读写用户授权目录的 Agent，系统 Python 3.9+。`plan`、`family.py` 只用标准库；`build` 按引擎找 `blender` / `solidcraft-cli`。Blender 脚本由 Blender 自带 Python 执行，不能直接用系统 Python 跑 `worker.py`。本包实测 Blender 5.3.1、SolidCraft CLI 0.67.1；其他版本先用小件验证。系统 Python 的 Pillow 用于拼检查图、PDF 缩略图和定位叠图，缺少时看独立 PNG。PDF 页图需要 PyMuPDF。不自动安装、不用 API 密钥。默认本机 CPU 渲染，已有可用后端可为当前进程指定 `STUDIO_DEVICE=OPTIX`、`CUDA`、`METAL` 或 `HIP`；首次编译可能慢，不要同时重复启动。
 
 - 在 PATH 中就直接调用；否则给 `build` / `render` 增加 `--blender "可执行文件绝对路径"`，给 `build` 增加 `--cad "solidcraft-cli绝对路径"`。也可仅在本次进程设置 `BLENDER_BIN`、`SOLIDCRAFT_CLI`。不修改全局 PATH。

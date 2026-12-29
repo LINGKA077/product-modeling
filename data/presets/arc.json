@@ -1,0 +1,22 @@
+{
+  "kind": "case",
+  "finish": "chalk",
+  "below": 5.6,
+  "above": 19.2,
+  "wall": 2.4,
+  "gap": 1.15,
+  "seam": 0.24,
+  "corner": 6,
+  "boss_od": 6.4,
+  "pass_d": 3.2,
+  "pilot_d": 2.1,
+  "pilot_depth": 10,
+  "min_web": 1.5,
+  "port_clearance": 0.85,
+  "vents": {
+    "top_pairs": 16,
+    "bottom": 12,
+    "rear": 14,
+    "width": 2.7
+  }
+}

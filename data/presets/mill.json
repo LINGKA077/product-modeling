@@ -1,0 +1,28 @@
+{
+  "kind": "cnc",
+  "finish": "alloy",
+  "below": 5.6,
+  "above": 19.2,
+  "wall": 2.8,
+  "gap": 1.15,
+  "seam": 0.24,
+  "corner": 6,
+  "boss_od": 6.4,
+  "pass_d": 3.2,
+  "pilot_d": 2.1,
+  "pilot_depth": 10,
+  "min_web": 1.5,
+  "port_clearance": 0.85,
+  "vents": {
+    "top_pairs": 0,
+    "bottom": 0,
+    "rear": 10,
+    "width": 3.2
+  },
+  "cutter_d": 2.5,
+  "washer": 0.5,
+  "counterbore": [
+    5.6,
+    1.6
+  ]
+}
