@@ -42,6 +42,7 @@ private/
 local/
 inputs/
 examples/*.pdf
+!examples/lab-spec.pdf
 
 # OS/editor files
 .DS_Store
