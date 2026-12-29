@@ -28,6 +28,17 @@ references/
 python scripts/selftest.py
 ```
 
+## 已验证环境
+
+以下是本仓库当前开发和回归测试使用的环境，不代表唯一支持版本：
+
+- 操作系统：Windows；
+- Python：3.9.13；
+- Blender：5.3.1；
+- SolidCraft CLI：0.67.1。
+
+Python 用于 PDF 证据、参数计算、五金选型、BOM 和离线测试；Blender 用于分件模型与渲染；SolidCraft CLI 用于参数化 CAD、实体检查和回读。使用其他版本时，先运行 `python scripts/selftest.py`，再用一个小型示例做端到端验证。
+
 ## 目录结构
 
 - `SKILL.md`：完整的 Agent 工作流和执行规则；
