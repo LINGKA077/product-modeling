@@ -1,3 +1,10 @@
+# V1.2.2
+
+## 文档调整
+
+- 将 README 收敛为面向 GitHub 使用者的简明入口。
+- 明确本项目是通用 Agent Skill，不绑定或安装到某个宿主 Agent。
+- 详细执行规则继续放在 `SKILL.md` 和 `references/` 中。
 # V1.2.1
 
 ## 发布管理

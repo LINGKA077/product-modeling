@@ -1,42 +1,47 @@
-# product-modeling V1.2
+# product-modeling
 
-这是给其它 AI Agent 使用的独立产品建模 Skill，不是 Codex Skill，也不会自动注册、部署或修改宿主的全局配置。
+通用的 Blender / SolidCraft 产品建模 Skill，供其它 AI Agent 加载和使用。
 
-它支持：
+本仓库只提供 Skill 内容，不绑定或自动安装到任何宿主 Agent。目标 Agent 读取 `SKILL.md` 后，按自身可用的命令行、MCP 或 Blender / SolidCraft 工具执行流程。
 
-- 只有开发板 PDF 规格书时的页面渲染、尺寸证据账本、概念/制造门槛分离；
-- Blender 与 SolidCraft 的打印壳、CNC 壳、六片亚克力壳和 DXF/SVG 展开；
-- V1.2 新增的五金选型、装配叠层、螺钉长度筛选、工具空间待测项、BOM CSV/XLSX、中文装配说明和五金参考实体；
-- 以指纹绑定的人工料号复核，不把概念参数升级为采购放行。
+## 支持范围
 
-## 最短使用
+- 从开发板 PDF 规格书建立尺寸证据账本；
+- 生成 3D 打印外壳、CNC 外壳、六片式亚克力外壳、安装板和支架；
+- 输出 Blender 分件模型、SolidCraft 实体、亚克力 DXF/SVG 展开图；
+- 进行孔位、接口避让、尺寸链、实体和展开图回读；
+- 选择螺钉、隔柱、隔套、螺母、垫片和热熔嵌件；
+- 生成 BOM、装配说明、装配示意图和五金参考实体。
+
+## 使用方式
+
+把本目录交给目标 Agent，先读取：
+
+```text
+SKILL.md
+references/
+```
+
+如果需要验证脚本，可在仓库根目录运行：
 
 ```sh
 python scripts/selftest.py
-python scripts/model.py plan examples/panel.json
-python scripts/hardware.py examples/panel.json --out ../hardware-01
 ```
 
-需要完整模型时：
+## 目录结构
 
-```sh
-python scripts/model.py build examples/panel.json --engine both --quality draft --out ../panel-01
-```
+- `SKILL.md`：完整的 Agent 工作流和执行规则；
+- `scripts/`：PDF、建模、展开、五金、BOM 和检查脚本；
+- `references/`：操作卡、验收规则和输入说明；
+- `examples/`：通用示例配置；
+- `data/hardware.json`：可替换的名义五金库。
 
-需要标准亚克力隔柱时，必须明确选择新配方：
+## 边界
 
-```sh
-python scripts/hardware.py examples/panel.json --fit-stock --out ../panel-hardware-stock-01
-```
+缺失的孔径、板厚、接口包络、有效牙深或工具空间必须保留为待核，不能用猜测值直接生成采购结论。模型和五金参考实体不能替代实际强度、绝缘、激光切缝、扭矩和实物试装验证。
 
-先读 `SKILL.md`，再按需读 `references/pdf.md`、`references/hardware.md` 和 `references/assembly.md`。没有 Blender/SolidCraft 的 Agent 仍可运行离线五金试算和 PDF 证据流程，但不能声称已经完成三维回读。
-
-## 重要边界
-
-默认五金库是可替换的名义尺寸库，不是实时库存，也不是供应商料号表。缺主板孔径、有效牙深、工具空间、板厚或接口包络时，输出会保留待核，不得直接采购。五金参考实体不含真实螺旋螺纹，不能替代扭矩、抗拔、绝缘、强度、材料脆裂或实物试装验证。
+本项目不用于 PCB 布线、电子原理图设计、自动采购或实时库存查询。
 
 ## 许可证
 
-本项目采用 MIT License，详见 [`LICENSE`](LICENSE)。除另有说明或第三方内容自带许可证外，仓库中的 Skill 文档、脚本、示例配置和项目资料均按 MIT 条款发布。
-
-这个仓库是给其它 AI Agent 使用的独立 Skill，不是 Codex Skill，不会自动注册、部署或修改宿主 Agent 的全局配置。
+MIT License，详见 [`LICENSE`](LICENSE)。
