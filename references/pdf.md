@@ -40,7 +40,7 @@ python scripts/pdf_ingest.py overlay "PROJECT/evidence.json" --pdf "spec.pdf" --
 python scripts/pdf_ingest.py validate "PROJECT/evidence.json" --pdf "spec.pdf" --mode manufacturing
 ```
 
-打开叠图。蓝绿色 P 是侧窗中心投到板边，橙色 M 是候选孔心；编号从 1 开始对应数组次序，缺坐标不画。检查孔心、尺寸引线、左右顺序和上下叠口。整排偏位先查板框、视图或单位；只错一个先查箭头；相反次序查 `from`。板框比例偏差超过 3.5% 拒绝叠图，这不是尺寸公差。不要调孔位去迁就图片。程序能校验来源文件指纹、引用页码和字段，不能判断你是否真的读对了标注。
+打开叠图。蓝绿色 P 标出侧窗中心，粗线是接口宽度在板边的投影（不含开窗余量），编号对照命令输出 legend，橙色 M 是候选孔心；编号从 1 开始对应数组次序，缺坐标不画。检查孔心、尺寸引线、左右顺序和上下叠口。整排偏位先查板框、视图或单位；只错一个先查箭头；相反次序查 `from`。板框比例偏差超过 3.5% 拒绝叠图，这不是尺寸公差。不要调孔位去迁就图片。程序能校验来源文件指纹、引用页码和字段，不能判断你是否真的读对了标注。
 
 正常调用时退出码 0 表示该步骤完成，1 表示输入或执行错误，2 且响应含 `blocked` 表示缺项或受限；命令用法错也可能返回 2。默认严格模式。**缺数据先交已知定位图与最短补测清单**：如板厚和孔径、板上下最高点、接口侧视带尺照片或卡尺宽高/底高及外伸。缺哪项问哪项，不要求用户找 CAD 或手抄全表。`z≠0`、异形合窗、板底 TF、按键行程要转 [原生路线](tools.md) 或 `custom`，不能强行置零。
 
@@ -48,6 +48,13 @@ python scripts/pdf_ingest.py validate "PROJECT/evidence.json" --pdf "spec.pdf" -
 
 ```sh
 python scripts/pdf_ingest.py to-device "PROJECT/evidence.json" --pdf "spec.pdf" --mode manufacturing --out "PROJECT/device.json"
+python scripts/fit.py "PROJECT/device.json" --init "PROJECT/device.fit.json"
+```
+
+**停在这里**：按[主板复核卡](fit.md)独立读图填写新表；有原厂 DXF 时先核对孔距。不要从转换结果回填。
+
+```sh
+python scripts/fit.py "PROJECT/device.json" --check "PROJECT/device.fit.json"
 python scripts/family.py "PROJECT/device.json" --adapt --out "PROJECT/jobs"
 python scripts/model.py plan "PROJECT/jobs/arc.json"
 ```

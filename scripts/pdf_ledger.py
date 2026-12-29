@@ -37,6 +37,20 @@ def number(x):
     return type(x) in (float, int) and math.isfinite(x) and abs(x) <= 10000
 
 
+def port_center(board, face, origin, offset, width, tag):
+    require(face in FACES, tag + ": face")
+    horizontal = face in ("front", "back")
+    ends = ("left", "right") if horizontal else ("front", "back")
+    require(origin in ends, tag + ": from " + " or ".join(ends))
+    length = board[0 if horizontal else 1]
+    if offset is None or length is None:
+        return None
+    require(number(offset), tag + ": invalid offset")
+    u = round(length - offset, 6) if origin == ends[1] else offset
+    require(min(u, length - u) > (width or 0) / 2, tag + ": port outside PCB span")
+    return u
+
+
 def evaluate(d, mode):
     strict = mode == "manufacturing"
     require(mode in ("concept", "manufacturing"), "mode")
@@ -117,9 +131,7 @@ def evaluate(d, mode):
     r = value(d["board"]["r"], "board.r", zero=True, optional=True)
     if w and h and r:
         require(r * 2 < min(w, h), "board.r: check radius vs diameter")
-    above, below = [
-        value(d["envelope"][k], "envelope." + k, zero=True) for k in ("above", "below")
-    ]
+    above, below = [value(d["envelope"][k], "envelope." + k, zero=True) for k in ("above", "below")]
     m = d["margin"]
     if m is None:
         block("design", "margin")
@@ -151,17 +163,10 @@ def evaluate(d, mode):
             and p["kind"] in ("plain", "usb-a", "usb-c", "dc", "lan"),
             tag + "face / ref / label / kind",
         )
-        horizontal = f in ("front", "back")
-        ends = ("left", "right") if horizontal else ("front", "back")
-        require(p["from"] in ends, tag + "from: " + " or ".join(ends))
-        length = w if horizontal else h
         u, b, a = [value(p[k], tag + k) for k in ("u", "w", "h")]
         z = value(p["z"], tag + "z", signed=True)
         value(p["out"], tag + "out", signed=True, optional=not strict)
-        if u is not None and length:
-            if p["from"] == ends[1]:
-                u = round(length - u, 6)
-            require(min(u, length - u) > (b or 0) / 2, tag + "port outside PCB span")
+        u = port_center([w, h], f, p["from"], u, b, tag)
         if z is not None and z != 0:
             block("custom_required", tag + "z: 非板顶起算，转 custom，不能强制归零")
         if a and above is not None and a > above:

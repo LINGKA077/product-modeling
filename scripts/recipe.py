@@ -87,6 +87,7 @@ class Plan:
         self.input_spec = s
         self.s = s.copy()
         if s.get("kind") in ("case", "cnc", "acrylic"):
+            self.s.pop("fit_evidence", None)
             self.s.pop("mount_evidence", None)
             self.s.pop("hardware_catalog", None)
             self.s.pop("mount_access", None)
@@ -512,6 +513,9 @@ class Plan:
         }.get(s["kind"])
         require(route, "kind: case/cnc/acrylic/plate/custom")
         route()
+        if s['kind'] in ('case', 'cnc', 'acrylic'):
+            from fit import screen
+            self.info['fit'] = screen(self.input_spec, self.info)
         if self.gaps:
             self.info["min_checked_web_mm"] = round(min(self.gaps), 4)
         self.info.update(parts={p["name"]: p["bounds"] for p in self.parts}, probes=len(self.rays))

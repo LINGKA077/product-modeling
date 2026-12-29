@@ -151,6 +151,15 @@ def proxies(spec, i, coll, prism, hardware):
             tone,
         )
     if not spec["demo_pcb"]:
+        # Clearance solids are not parts and must not appear in product renders or STL.
+        if i.get('fit', {}).get('dimensions') == 'matched':
+            outline = box('PCB reference', 0, 0, w, d, z-t, z, pcb, r=0, check=False)
+            outline.hide_render = True
+            outline.display_type = 'WIRE'
+            for j, path in enumerate(i['fit']['paths'], 1):
+                probe = box(f"Access {j} {path['label']}", *path['box'], accent, r=0)
+                probe.hide_render = True
+                probe.display_type = 'WIRE'
         return
     shape("PCB envelope", "Z", ["rect", 0, 0, w, d, 1.6], z - t, z, pcb, r=0.09)
     for x, y in spec["mounts"]:
@@ -506,11 +515,12 @@ def render(s, out, plan, quality):
     ]
     rest = {o: o.location.copy() for o in parts + others}
     shots = {}
+    hidden = {o for o in others if o.hide_render}
 
     def reset():
         for o, x in rest.items():
             o.location = x.copy()
-            o.hide_render = False
+            o.hide_render = o in hidden
 
     def shoot(name, direction, w, h, samples, ortho=False, margin=1.15):
         s.render.resolution_x = w

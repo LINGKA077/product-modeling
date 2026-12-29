@@ -227,7 +227,7 @@ def overlay(page, box, positions):
     for i, p in enumerate(positions["mounts"], 1):
         if None not in p:
             tag(*p, f"M{i}", orange, 0, 30 if p[1] > d / 2 else -30)
-    for i, (f, u, *_) in enumerate(positions["ports"], 1):
+    for i, (f, u, width, _, label, kind) in enumerate(positions["ports"], 1):
         if u is not None:
             a, c, dx, dy = {
                 "front": (u, 0, 0, -33),
@@ -235,7 +235,12 @@ def overlay(page, box, positions):
                 "left": (0, u, 36, 0),
                 "right": (w, u, -36, 0),
             }[f]
-            tag(a, c, f"P{i}", blue, dx, dy)
+            if width:
+                half = width / 2
+                da, dc = (half, 0) if f in ("front", "back") else (0, half)
+                draw.line([xy(a - da, c - dc), xy(a + da, c + dc)], fill=blue, width=8)
+            caption = f"P{i} {label}" if label.isascii() else f"P{i}"
+            tag(a, c, caption, blue, dx, dy)
     pad = max(48, round(0.06 * (r - l)))
     crop = im.crop(
         (
@@ -306,6 +311,7 @@ def main():
                         scope="XY only / 非尺寸验收",
                         mounts=device["mounts"],
                         ports=[p[:2] for p in device["ports"]],
+                        legend={f"P{i}": p[4] for i, p in enumerate(device["ports"], 1)},
                     )
         if a.action == "to-device" and not result["blocked"]:
             provenance = a.out.with_suffix(".provenance.json")

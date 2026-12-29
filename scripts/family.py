@@ -49,8 +49,10 @@ def variants(data, adapt=False):
     pos(data["board"], 3, "board")
     a, b, m = nums([data["max_above"], data["max_below"], data["margin"]], 3, "envelope")
     require(min(a, b) >= 0 and m > 0, "Need nonnegative heights and positive margin")
-    require(isinstance(data["mounts"], list) and isinstance(data["ports"], list),
-            "Confirm mounting points and ports; use [] only if absent")
+    require(
+        isinstance(data["mounts"], list) and isinstance(data["ports"], list),
+        "Confirm mounting points and ports; use [] only if absent",
+    )
     high = max([a] + [p[3] for p in data["ports"]]) + m
     low = b + m
     folder = Path(__file__).resolve().parents[1] / "data" / "presets"
@@ -105,6 +107,34 @@ def main():
     a = p.parse_args()
     data = json.loads(a.device.read_text(encoding="utf-8-sig"))
     proof = evidence_from_device(a.device, data)
+    side = a.device.with_suffix(".fit.json")
+    fit = None
+    if side.exists():
+        from fit import compare
+
+        fit = json.loads(side.read_text(encoding="utf-8-sig"))
+        compare(dict(data, mount_evidence=proof), fit)
+        if proof is not None:
+            ledger = json.loads(
+                a.device.with_suffix(".provenance.json").read_text(encoding="utf-8-sig")
+            )["ledger"]
+            observed = {row["label"]: row for row in fit["inventory"]}
+            for port in ledger["ports"]:
+                if port["out"] is not None:
+                    require(
+                        observed[port["label"]]["out"] == port["out"][0], port["label"] + " 外伸冲突"
+                    )
+        if proof is None:
+            proof = dict(
+                mode="manufacturing",
+                source=fit["source"],
+                board=data["board"],
+                mounts=data["mounts"],
+                diameters=[h[2] for h in fit["mounts"]],
+                radius=None,
+            )
+    elif not data["demo_pcb"]:
+        print("UNVERIFIED: 缺少独立复核，先用 fit.py --init 生成", side)
     jobs = list(variants(data, a.adapt))
     if a.adapt:
         original = dict(variants(data))
@@ -113,9 +143,13 @@ def main():
             if changed:
                 print(name, "template changes:", changed, "; recheck plug reach and cooling")
     a.out.mkdir(parents=True, exist_ok=False)
-    (a.out / "source.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
+    (a.out / "source.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8"
+    )
     fail = False
     for name, spec in jobs:
+        if fit is not None:
+            spec["fit_evidence"] = fit
         if proof:
             spec["mount_evidence"] = proof
         f = a.out / (name + ".json")

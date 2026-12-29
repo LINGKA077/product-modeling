@@ -17,10 +17,12 @@ description: 用 Blender 与 SolidCraft 新建、修改和检查硬表面产品�
 python scripts/pdf_ingest.py inspect "spec.pdf" --out "PROJECT/read-01"
 ```
 
-打开全部缩略图，找接口、板框、孔位、侧视页。裁图看箭头 → 复制本次模板填写 `evidence.json` → `overlay` 叠回原图核对 → `validate` 检查缺项 → `to-device` → `family.py`。**`blocked` 非空时停在读图阶段，不能改用示例绕过**。缺值留 `null`；只有明确允许时另开概念副本，保留原始读数。没有 CAD 不等于只能画概念图，关键是标注是否齐全。
+打开全部缩略图，找接口、板框、孔位、侧视页。裁图看箭头 → 复制本次模板填写 `evidence.json` → `overlay` 叠回原图核对 → `validate` 检查缺项 → `to-device` → 独立复核 → `family.py`。**`blocked` 非空时停在读图阶段，不能改用示例绕过**。缺值留 `null`；只有明确允许时另开概念副本，保留原始读数。没有 CAD 不等于只能画概念图，关键是标注是否齐全。
 
 - **已有 STEP/DXF/原生工程或只审查**：读 [现场与原生工具](references/tools.md)，保留原件。
 - **已有完整板卡数字**：读 [填参卡](references/inputs.md)。只有透视照片时只能做外观概念，不虚构隐藏孔位、板厚或准确包络。
+
+**三种真实板外壳都必须读 [主板复核卡](references/fit.md)**，即使同时有 PDF、DXF 或 Agent 已写好 `device.json`。先核对原厂孔距，再用 `fit.py --init` 从原图独立录入同名 `.fit.json`，`--check` 通过后才派生配方。缺项先停，不切换示例板。复核是 Agent 的任务，不让用户重填两张表。
 
 ## 1　只选一条建模入口
 
@@ -57,7 +59,7 @@ python scripts/model.py build job.json --engine both --quality draft --out v01
 python scripts/model.py render v01 --quality final --out v02-images
 ```
 
-交付只列真实存在的工程、加工候选件、图和检查报告。写清 **已测 / 假设 / 未验证**；如果来自 PDF，额外列出每个关键事实的页码和是否为 verified。说明哪些是示意件、如何改尺寸、怎么试装。几何通过不等于可投产。不得自行上传图纸、调用收费生成、下单或改全局设置。
+交付只列真实存在的工程、加工候选件、图和检查报告。写清 **已测 / 假设 / 未验证**；如果来自 PDF，额外列出每个关键事实的页码和是否为 verified。说明哪些是示意件、如何改尺寸、怎么试装。分别报告尺寸比对、壳体几何、通道代理数量、五金和试装。代理数为零或未运行不得说已验证适配；几何通过不等于可投产。不得自行上传图纸、调用收费生成、下单或改全局设置。
 
 需要配置宿主时，另读 [接入说明](references/host.md)。
 ## 3　五金和装配闭环

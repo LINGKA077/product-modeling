@@ -27,9 +27,14 @@ def run():
     ap.add_argument("--engine", choices=["both", "blender", "solidcraft"], default="both")
     ap.add_argument("--quality", choices=["none", "draft", "final"], default="draft")
     ap.add_argument("--part", action="append")
-    ap.add_argument("--review", type=Path, help="Human-checked SKU records for this exact enclosure")
+    ap.add_argument(
+        "--review", type=Path, help="Human-checked SKU records for this exact enclosure"
+    )
     ap.add_argument("--blender", default=os.environ.get("BLENDER_BIN", "blender"))
     ap.add_argument("--cad", default=os.environ.get("SOLIDCRAFT_CLI", "solidcraft-cli"))
+    ap.add_argument(
+        "--draft-unverified", action="store_true", help="Explicitly authorized geometry draft only"
+    )
     a = ap.parse_args()
     require(not a.review or a.action in ("plan", "build"), "--review only for plan/build")
     path = a.input.resolve(strict=True)
@@ -38,6 +43,9 @@ def run():
         require(path.suffix.lower() == ".json", "Expected JSON specification")
         spec = read(path)
         if spec["kind"] in KINDS:
+            if stage == "build" and not spec.get("fit_evidence") and a.draft_unverified:
+                require(not a.review, "未核草案不能签核")
+                spec = dict(spec, label="CONCEPT / UNVERIFIED")
             plan = hardware.prepare(spec, read(a.review) if a.review else None)
             result = plan["hardware"]
             plan["info"]["hardware"] = {
@@ -49,6 +57,20 @@ def run():
             require(not a.review, "--review requires a supported enclosure")
             plan = Plan(spec).compile()
         show(plan["info"])
+        if (
+            stage == "build"
+            and "hardware" in plan
+            and not spec["demo_pcb"]
+            and plan["info"]["fit"]["dimensions"] != "matched"
+            and not a.draft_unverified
+        ):
+            show(
+                dict(
+                    state="blocked",
+                    reason="缺少独立复核：fit.py --init → 填写同名 .fit.json → family.py。仅经授权的概念草稿可用 --draft-unverified。",
+                )
+            )
+            sys.exit(2)
         if stage == "plan" and a.out is None:
             if plan.get("hardware", {}).get("state") == "blocked":
                 show({"state": "blocked", "issues": plan["hardware"]["issues"]})
@@ -139,8 +161,16 @@ def run():
             "CONCEPT / UNVERIFIED: geometry tests do not confirm board fit. See device provenance."
         )
     if "hardware" in plan:
+        fit = plan["info"].get("fit", {})
+        status["dimensions"] = fit.get("dimensions", "unverified")
+        status["assembly_verified"] = False
+        status["proxy_meshes_tested"] = None
+        if status["dimensions"] != "matched":
+            status["warnings"].append("尺寸未独立复核；仅限概念展示，禁止加工。")
+        if not plan["info"]["vents"]:
+            status["warnings"].append("无通风槽；需核对散热方案。")
         status.update(
-            concept_only=plan["hardware"]["concept_only"],
+            concept_only=plan["hardware"]["concept_only"] or status["dimensions"] != "matched",
             purchase_ready=False,
             manufacturing_ready=False,
         )
@@ -175,6 +205,12 @@ def run():
         if stage == "build" and use_b:
             bpy("bridge" if use_sc else "native")
             bpy("verify", root / "model.blend")
+            if "hardware" in plan:
+                tested = read(root / "verify.json")["proxy_meshes_tested"]
+                status["proxy_meshes_tested"] = tested
+                require(tested >= len(plan["info"]["fit"]["paths"]), "缺少接口通道代理")
+                if not tested:
+                    status["warnings"].append("未执行代理碰撞检查；壳体无干涉不代表主板适配。")
             bpy("reimport")
             if plan["spec"]["kind"] == "case":
                 bpy("printcheck")

@@ -20,9 +20,12 @@ def make_pdf(folder, ledger):
     path = folder / ledger["source"]["file"]
     with pdf.open() as doc, pdf.open() as drawing:
         page = doc.new_page()
-        page.insert_text((40, 50), "TEST ONLY / Outline 100 x 68 mm, thickness 1.6 mm, R0\n"
-                         "Mounting 4 x diameter 3.2 mm; max height 15 above / 3.5 below\n"
-                         "C1 front 10 x 4 mm, A1 right 14 x 7 mm; Z=0; projections 1 and 2 mm")
+        page.insert_text(
+            (40, 50),
+            "TEST ONLY / Outline 100 x 68 mm, thickness 1.6 mm, R0\n"
+            "Mounting 4 x diameter 3.2 mm; max height 15 above / 3.5 below\n"
+            "C1 front 10 x 4 mm, A1 right 14 x 7 mm; Z=0; projections 1 and 2 mm",
+        )
         scan = drawing.new_page(width=800, height=600)
         scan.draw_rect((150, 130, 650, 470))
         for x in (175, 625):
@@ -49,7 +52,9 @@ class Recipes(unittest.TestCase):
             list(variants(board))
         for stem, spec in variants(dict(example("device"), demo_pcb=False)):
             defaults = json.loads((data / "presets" / (stem + ".json")).read_text())
-            self.assertTrue(set(defaults).isdisjoint({"board", "mounts", "ports", "demo_pcb", "label"}))
+            self.assertTrue(
+                set(defaults).isdisjoint({"board", "mounts", "ports", "demo_pcb", "label"})
+            )
             self.assertFalse(spec["demo_pcb"])
 
     def test_common_datum(self):
@@ -135,6 +140,104 @@ class Recipes(unittest.TestCase):
         s["holes"][0][2] = "M4"
         with self.assertRaisesRegex(ValueError, "finite"):
             Plan(s).compile()
+
+
+class FitReview(unittest.TestCase):
+    def setUp(self):
+        import fit
+
+        self.fit = fit
+        self.device = evaluate(example("pdf-evidence"), "manufacturing")[1]
+        self.obs = fit.template(self.device)
+        self.obs.update(
+            source="test drawing",
+            board=[100, 68, 1.6],
+            mounts=[[5, 5, 3.2], [95, 5, 3.2], [5, 63, 3.2], [95, 63, 3.2]],
+            inventory_reviewed=True,
+            overlay_review="C1 front; A1 right",
+        )
+        for row, values in zip(
+            self.obs["inventory"], [("front", "left", 17, 10, 4), ("right", "back", 22, 14, 7)]
+        ):
+            row.update(zip(["face", "from", "offset", "width", "height"], values))
+            row.update(ref="side view", z=0, out=1 if row["label"] == "C1" else 2)
+
+    def test_check_each_face_and_path(self):
+        for stem, spec in variants(self.device, True):
+            self.assertEqual(Plan(spec).compile()["info"]["fit"]["dimensions"], "unverified")
+            spec["fit_evidence"] = self.obs
+            result = Plan(spec).compile()["info"]["fit"]
+            self.assertEqual(result["paths"][1]["box"][:2], [100, 39])
+            self.assertFalse(result["assembly_verified"])
+            self.assertEqual(result["dimensions"], "matched")
+
+    def test_stale_recipe_rejected(self):
+        spec = dict(variants(self.device, True))["panel"]
+        spec["fit_evidence"] = self.obs
+        spec["ports"][1][1] += 4
+        with self.assertRaisesRegex(ValueError, "Δu=4"):
+            Plan(spec).compile()
+
+    def test_swapped_dimensions_and_wrong_datum(self):
+        row = self.obs["inventory"][1]
+        row.update(width=7, height=14)
+        with self.assertRaisesRegex(ValueError, "宽高颠倒"):
+            self.fit.compare(self.device, self.obs)
+        row.update(width=14, height=7)
+        row["from"] = "front"
+        with self.assertRaisesRegex(ValueError, "Δu=24"):
+            self.fit.compare(self.device, self.obs)
+
+    def test_inventory_and_mount_conflicts(self):
+        self.obs["inventory"].append(dict(label="button", action="sealed", ref="approved"))
+        self.fit.compare(self.device, self.obs)
+        self.obs["inventory"][-1]["action"] = "open"
+        with self.assertRaises(ValueError):
+            self.fit.compare(self.device, self.obs)
+        self.obs["inventory"].pop()
+        self.obs["mounts"][1][0] -= 0.1
+        with self.assertRaisesRegex(ValueError, "M2"):
+            self.fit.compare(self.device, self.obs)
+
+    def test_dxf_units_and_pitch(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "drawing.dxf"
+            header = "0 SECTION 2 HEADER 9 $INSUNITS 70 4 0 ENDSEC 0 SECTION 2 ENTITIES "
+            entities = "".join(
+                f"0 CIRCLE 10 {x+20} 20 {y} 40 1.6 " for x, y in self.device["mounts"]
+            )
+            data = (header + entities + "0 ENDSEC 0 EOF").replace(" ", "\n")
+            path.write_text(data)
+            self.assertEqual(self.fit.check_dxf(self.device, path, 3.2)["state"], "pitch_only")
+            self.device["mounts"][0][0] += 0.1
+            self.assertEqual(self.fit.check_dxf(self.device, path, 3.2)["state"], "conflict")
+            path.write_text(data.replace("70\n4", "70\n1"))
+            with self.assertRaisesRegex(ValueError, "mm"):
+                self.fit.check_dxf(self.device, path, 3.2)
+
+    def test_no_evidence_blocks_before_engine_and_cut(self):
+        import subprocess
+
+        with TemporaryDirectory() as tmp:
+            job = Path(tmp) / "panel.json"
+            job.write_text(json.dumps(dict(variants(self.device, True))["panel"]))
+            output = Path(tmp) / "build"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(self.fit.__file__).with_name("model.py")),
+                    "build",
+                    job,
+                    "--out",
+                    output,
+                    "--blender",
+                    "nonexistent",
+                ],
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn(b"blocked", result.stdout)
+            self.assertFalse(output.exists())
 
 
 class PdfInput(unittest.TestCase):
