@@ -1,0 +1,242 @@
+{
+  "schema": "product-modeling.pdf-evidence.v2",
+  "source": {
+    "file": "lab-spec.pdf",
+    "sha256": "2f656645c6e86cafcb910e11f3a6e917a2b5c717cc2c46bc726003f71363874a",
+    "page_count": 2
+  },
+  "units": "mm",
+  "datum": "PCB front-left, X right, Y back, Z up",
+  "anchors": [
+    "C1 位于前边偏左",
+    "A1 位于右边偏后"
+  ],
+  "top_view": {
+    "page": 2,
+    "box_pct": [
+      20.73,
+      31.85,
+      77.26,
+      82.34
+    ]
+  },
+  "refs": {
+    "outline": [
+      1,
+      "Outline",
+      "100 x 68 mm; t=1.6 mm; square corners"
+    ],
+    "hole": [
+      1,
+      "Mounting",
+      "4 x diameter 3.2 mm"
+    ],
+    "xy": [
+      2,
+      "四角中心定位和总尺寸",
+      "各孔距相邻两边各 5 mm；右列 100-5，后排 68-5。"
+    ],
+    "env": [
+      1,
+      "Max. component height",
+      "15 above / 3.5 below"
+    ],
+    "C": [
+      1,
+      "Ports / C1 connector body",
+      "C1 front, 10 x 4; Z=0; projects 1"
+    ],
+    "A": [
+      1,
+      "Ports / A1 connector body",
+      "A1 right, 14 x 7; Z=0; projects 2"
+    ],
+    "u1": [
+      2,
+      "下边水平尺寸",
+      "C1 from left 17 mm"
+    ],
+    "u2": [
+      2,
+      "右边竖向尺寸",
+      "A1 from back 22 mm"
+    ]
+  },
+  "board": {
+    "x": [
+      100,
+      "verified",
+      "outline"
+    ],
+    "y": [
+      68,
+      "verified",
+      "outline"
+    ],
+    "t": [
+      1.6,
+      "verified",
+      "outline"
+    ],
+    "r": [
+      0,
+      "verified",
+      "outline"
+    ]
+  },
+  "mounts": [
+    {
+      "x": [
+        5,
+        "verified",
+        "xy"
+      ],
+      "y": [
+        5,
+        "verified",
+        "xy"
+      ],
+      "dia": [
+        3.2,
+        "verified",
+        "hole"
+      ]
+    },
+    {
+      "x": [
+        95,
+        "verified",
+        "xy"
+      ],
+      "y": [
+        5,
+        "verified",
+        "xy"
+      ],
+      "dia": [
+        3.2,
+        "verified",
+        "hole"
+      ]
+    },
+    {
+      "x": [
+        5,
+        "verified",
+        "xy"
+      ],
+      "y": [
+        63,
+        "verified",
+        "xy"
+      ],
+      "dia": [
+        3.2,
+        "verified",
+        "hole"
+      ]
+    },
+    {
+      "x": [
+        95,
+        "verified",
+        "xy"
+      ],
+      "y": [
+        63,
+        "verified",
+        "xy"
+      ],
+      "dia": [
+        3.2,
+        "verified",
+        "hole"
+      ]
+    }
+  ],
+  "ports": [
+    {
+      "label": "C1",
+      "kind": "usb-c",
+      "face": "front",
+      "ref": "C",
+      "from": "left",
+      "u": [
+        17,
+        "verified",
+        "u1"
+      ],
+      "w": [
+        10,
+        "verified",
+        "C"
+      ],
+      "h": [
+        4,
+        "verified",
+        "C"
+      ],
+      "z": [
+        0,
+        "verified",
+        "C"
+      ],
+      "out": [
+        1,
+        "verified",
+        "C"
+      ]
+    },
+    {
+      "label": "A1",
+      "kind": "usb-a",
+      "face": "right",
+      "ref": "A",
+      "from": "back",
+      "u": [
+        22,
+        "verified",
+        "u2"
+      ],
+      "w": [
+        14,
+        "verified",
+        "A"
+      ],
+      "h": [
+        7,
+        "verified",
+        "A"
+      ],
+      "z": [
+        0,
+        "verified",
+        "A"
+      ],
+      "out": [
+        2,
+        "verified",
+        "A"
+      ]
+    }
+  ],
+  "inventory_reviewed": true,
+  "deferred": [],
+  "envelope": {
+    "above": [
+      15,
+      "verified",
+      "env"
+    ],
+    "below": [
+      3.5,
+      "verified",
+      "env"
+    ]
+  },
+  "margin": 1,
+  "conflicts": [],
+  "notes": [
+    "纯教学数据。余量 1 是示例选值。习题只验证尺寸录入，未检查插头和制造。"
+  ]
+}

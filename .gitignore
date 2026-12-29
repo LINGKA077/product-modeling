@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments and packaging
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Generated modeling / CAD outputs
+out/
+outputs/
+runs/
+artifacts/
+renders/
+*.blend
+*.blend1
+*.dxf
+*.step
+*.stp
+*.iges
+*.igs
+*.xlsx
+*.csv
+*.log
+*.tmp
+*.bak
+
+# Local/private source material
+private/
+local/
+inputs/
+examples/*.pdf
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

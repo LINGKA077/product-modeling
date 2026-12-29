@@ -1,0 +1,112 @@
+{
+  "schema": "product-modeling.hardware.v1",
+  "source": "参考尺寸和设计初值，非库存。逐项来源及假设见 references/hardware.md",
+  "threads": {
+    "M2.5": {
+      "d": 2.5,
+      "pitch": 0.45,
+      "tap_drill": 2.1,
+      "head_d": 4.5,
+      "head_h": 2.5,
+      "hex": 2,
+      "lengths": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        25,
+        30
+      ],
+      "nut_af": 5,
+      "nut_h": 2,
+      "washer_id": 2.7,
+      "washer_od": 6,
+      "washer_t": 0.5,
+      "sleeve_od": 6,
+      "sleeve_id": 2.7,
+      "head_max_d": 4.68,
+      "bearing_min_d": 4.18
+    },
+    "M3": {
+      "d": 3,
+      "pitch": 0.5,
+      "tap_drill": 2.5,
+      "head_d": 5.5,
+      "head_h": 3,
+      "hex": 2.5,
+      "lengths": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        25,
+        30
+      ],
+      "nut_af": 5.5,
+      "nut_h": 2.4,
+      "washer_id": 3.2,
+      "washer_od": 6,
+      "washer_t": 0.5,
+      "sleeve_od": 6,
+      "sleeve_id": 3.2,
+      "head_max_d": 5.68,
+      "bearing_min_d": 5.07
+    }
+  },
+  "post": {
+    "thread": "M3",
+    "af": 5,
+    "lengths": [
+      20,
+      25,
+      30,
+      35
+    ],
+    "usable_depth": null,
+    "trial_depth": 5.5
+  },
+  "sleeve_lengths": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    15
+  ],
+  "case": {
+    "thread": "M2.5",
+    "min_engagement": 4.5,
+    "usable_depth": null,
+    "insert": null
+  },
+  "cnc": {
+    "thread": "M2.5",
+    "min_engagement": 3.5,
+    "usable_depth": null
+  },
+  "limits": {
+    "post_min_engagement": 4,
+    "end_margin": 0.5,
+    "diametral_play": 0.1,
+    "min_bearing": 0.35,
+    "unusable_end": 2,
+    "nut_min_extra": 0.5,
+    "nut_max_extra": 3,
+    "spare_percent": 10
+  }
+}

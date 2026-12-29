@@ -1,0 +1,19 @@
+{
+  "board": [100, 68, 1.6],
+  "mounts": [[5, 5], [95, 5], [5, 63], [95, 63]],
+  "ports": [
+    ["front", 17, 10, 4, "C  /  1", "usb-c"],
+    ["front", 33, 14, 7, "USB  3", "usb-a"],
+    ["front", 52, 16, 13, "LAN  1", "lan"],
+    ["front", 72, 16, 13, "LAN  2", "lan"],
+    ["front", 87.5, 7.8, 8.2, "12 V", "dc"],
+    ["left", 21, 14, 7, "USB  2", "usb-a"],
+    ["left", 41, 10, 4, "C  /  2", "usb-c"]
+  ],
+  "demo_pcb": true,
+  "source": "Fictional ARC fixture, not a real manufacturer drawing",
+  "datum": "PCB front-left, X right, Y back, Z up",
+  "max_above": 15,
+  "max_below": 3.5,
+  "margin": 1
+}

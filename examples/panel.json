@@ -1,0 +1,30 @@
+{
+  "board": [100, 68, 1.6],
+  "below": 5.6,
+  "mounts": [[5, 5], [95, 5], [5, 63], [95, 63]],
+  "pass_d": 3.2,
+  "min_web": 1.5,
+  "ports": [
+    ["front", 17, 10, 4, "C  /  1", "usb-c"],
+    ["front", 33, 14, 7, "USB  3", "usb-a"],
+    ["front", 52, 16, 13, "LAN  1", "lan"],
+    ["front", 72, 16, 13, "LAN  2", "lan"],
+    ["front", 87.5, 7.8, 8.2, "12 V", "dc"],
+    ["left", 21, 14, 7, "USB  2", "usb-a"],
+    ["left", 41, 10, 4, "C  /  2", "usb-c"]
+  ],
+  "port_clearance": 0.85,
+  "demo_pcb": true,
+  "kind": "acrylic",
+  "label": "ARC  /  03",
+  "finish": "ink",
+  "sheet": 3,
+  "post_height": 34,
+  "post_d": 6,
+  "post_hole": 3.6,
+  "tab": 12,
+  "slot_clearance": 0.35,
+  "tab_clearance": 0.55,
+  "vent_count": 8,
+  "vent_width": 3.4
+}

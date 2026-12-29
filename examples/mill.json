@@ -1,0 +1,33 @@
+{
+  "kind": "cnc",
+  "label": "ARC  /  02",
+  "finish": "alloy",
+  "board": [100, 68, 1.6],
+  "below": 5.6,
+  "above": 19.2,
+  "wall": 2.8,
+  "gap": 1.15,
+  "seam": 0.24,
+  "corner": 6,
+  "mounts": [[5, 5], [95, 5], [5, 63], [95, 63]],
+  "boss_od": 6.4,
+  "pass_d": 3.2,
+  "pilot_d": 2.1,
+  "pilot_depth": 10,
+  "min_web": 1.5,
+  "port_clearance": 0.85,
+  "ports": [
+    ["front", 17, 10, 4, "C  /  1", "usb-c"],
+    ["front", 33, 14, 7, "USB  3", "usb-a"],
+    ["front", 52, 16, 13, "LAN  1", "lan"],
+    ["front", 72, 16, 13, "LAN  2", "lan"],
+    ["front", 87.5, 7.8, 8.2, "12 V", "dc"],
+    ["left", 21, 14, 7, "USB  2", "usb-a"],
+    ["left", 41, 10, 4, "C  /  2", "usb-c"]
+  ],
+  "vents": {"top_pairs": 0, "bottom": 0, "rear": 10, "width": 3.2},
+  "demo_pcb": true,
+  "cutter_d": 2.5,
+  "washer": 0.5,
+  "counterbore": [5.6, 1.6]
+}
