@@ -34,3 +34,9 @@ python scripts/hardware.py examples/panel.json --fit-stock --out ../panel-hardwa
 ## 重要边界
 
 默认五金库是可替换的名义尺寸库，不是实时库存，也不是供应商料号表。缺主板孔径、有效牙深、工具空间、板厚或接口包络时，输出会保留待核，不得直接采购。五金参考实体不含真实螺旋螺纹，不能替代扭矩、抗拔、绝缘、强度、材料脆裂或实物试装验证。
+
+## 许可证
+
+本项目采用 MIT License，详见 [`LICENSE`](LICENSE)。除另有说明或第三方内容自带许可证外，仓库中的 Skill 文档、脚本、示例配置和项目资料均按 MIT 条款发布。
+
+这个仓库是给其它 AI Agent 使用的独立 Skill，不是 Codex Skill，不会自动注册、部署或修改宿主 Agent 的全局配置。
